@@ -109,9 +109,20 @@ curl -X PATCH localhost:8080/api/profiles/1 -H 'Content-Type: application/json' 
 | 400 invalid input, 404 missing record or owner, 409 duplicate email | Pass |
 | Listing by owner: with offers, without offers, unknown owner | Pass |
 | Records survive stopping and restarting the application (file-based H2) | Pass |
-| Live run against a PostgreSQL server | Not run yet |
-| Postman collection | Not run yet |
+
+The application was also run against a live PostgreSQL 16.15 server on the same day:
+
+| Check | Result |
+|---|---|
+| Postman collection, run with Newman | Pass: 27 requests, 41 assertions, 0 failures |
+| Application stopped and restarted, then all records read again | Pass: identical responses |
 
 ## Postman
 
 Import [`postman/PeerTutoringExchange.postman_collection.json`](postman/PeerTutoringExchange.postman_collection.json) and run the whole collection in order against the running app. Each request checks its status code, and IDs are passed along automatically. It uses a new email on each run, so it can be repeated.
+
+It can also be run from the command line with Node.js installed:
+
+```bash
+npx newman run postman/PeerTutoringExchange.postman_collection.json
+```
