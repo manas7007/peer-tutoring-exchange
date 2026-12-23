@@ -10,43 +10,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
-import edu.sst.peertutoringexchange.repository.TutorProfileRepository;
-import edu.sst.peertutoringexchange.repository.TutoringOfferRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Runs requests through the real controllers, services and repositories, using in-memory H2. */
-@SpringBootTest
-@AutoConfigureMockMvc
-class PeerTutoringExchangeApiTests {
-
-    private static final String ASHA = """
-            {"name":"Asha Rao","email":"asha@example.test","bio":"Teaches Java to beginners","subjectTags":["java"]}""";
-    private static final String BEN = """
-            {"name":"Ben Lee","email":"ben@example.test","bio":"Teaches algebra","subjectTags":["maths"]}""";
-
-    @Autowired
-    private MockMvc mvc;
-    @Autowired
-    private TutoringOfferRepository offers;
-    @Autowired
-    private TutorProfileRepository profiles;
-
-    @BeforeEach
-    void clearDatabase() {
-        offers.deleteAll();
-        profiles.deleteAll();
-    }
+/** Runs requests through the real controllers, services and repositories. */
+class PeerTutoringExchangeApiTests extends ApiTestSupport {
 
     @Test
     void sampleWalkthrough() throws Exception {
@@ -54,11 +21,11 @@ class PeerTutoringExchangeApiTests {
         int offer = createOffer(tutor);
 
         mvc.perform(get("/api/profiles/search").param("tag", "java")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].id", contains(tutor)));
+                .andExpect(jsonPath("$.content[*].id", contains(tutor)));
         mvc.perform(get("/api/listings/search").param("tag", "collections")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].id", contains(offer)));
+                .andExpect(jsonPath("$.content[*].id", contains(offer)));
         mvc.perform(get("/api/listings/by-owner/{id}", tutor)).andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].title", contains("Java collections practice")));
+                .andExpect(jsonPath("$.content[*].title", contains("Java collections practice")));
     }
 
     @Test
@@ -75,15 +42,15 @@ class PeerTutoringExchangeApiTests {
 
     @Test
     void listsAreEmptyThenOrderedById() throws Exception {
-        mvc.perform(get("/api/profiles")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
-        mvc.perform(get("/api/listings")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/profiles")).andExpect(status().isOk()).andExpect(jsonPath("$.content", hasSize(0)));
+        mvc.perform(get("/api/listings")).andExpect(status().isOk()).andExpect(jsonPath("$.content", hasSize(0)));
 
         int asha = createProfile(ASHA);
         int ben = createProfile(BEN);
         int first = createOffer(asha);
         int second = createOffer(ben);
-        mvc.perform(get("/api/profiles")).andExpect(jsonPath("$[*].id", contains(asha, ben)));
-        mvc.perform(get("/api/listings")).andExpect(jsonPath("$[*].id", contains(first, second)));
+        mvc.perform(get("/api/profiles")).andExpect(jsonPath("$.content[*].id", contains(asha, ben)));
+        mvc.perform(get("/api/listings")).andExpect(jsonPath("$.content[*].id", contains(first, second)));
     }
 
     @Test
@@ -128,7 +95,7 @@ class PeerTutoringExchangeApiTests {
     @Test
     void patchProfileChangesOnlySuppliedFields() throws Exception {
         int id = createProfile(ASHA);
-        send(patch("/api/profiles/{id}", id), "{\"bio\":\"Patched\",\"name\":null}").andExpect(status().isOk());
+        send(patch("/api/profiles/{id}", id), "{\"bio\":\"Patched\"}").andExpect(status().isOk());
 
         mvc.perform(get("/api/profiles/{id}", id))
                 .andExpect(jsonPath("$.bio").value("Patched"))
@@ -141,7 +108,7 @@ class PeerTutoringExchangeApiTests {
     void patchOfferChangesOnlySuppliedFields() throws Exception {
         int tutor = createProfile(ASHA);
         int id = createOffer(tutor);
-        send(patch("/api/listings/{id}", id), "{\"topicTags\":[\"lists\",\"maps\"],\"ownerId\":null}")
+        send(patch("/api/listings/{id}", id), "{\"topicTags\":[\"lists\",\"maps\"]}")
                 .andExpect(status().isOk());
 
         mvc.perform(get("/api/listings/{id}", id))
@@ -164,19 +131,19 @@ class PeerTutoringExchangeApiTests {
     @Test
     void tagSearchIgnoresCaseMatchesWholeTagsAndReturnsEachRecordOnce() throws Exception {
         int tutor = createProfile("""
-                {"name":"Asha","email":"a@example.test","bio":"b","subjectTags":["Java"," JAVA ","JavaScript"]}""");
+                {"name":"Asha","email":"a@example.test","bio":"Teaches","subjectTags":["Java"," JAVA ","JavaScript"]}""");
         int offer = createOffer(tutor);
 
         mvc.perform(get("/api/profiles/search").param("tag", "jAvA"))
-                .andExpect(jsonPath("$[*].id", contains(tutor)))
-                .andExpect(jsonPath("$[0].subjectTags", contains("Java", "JavaScript")));
+                .andExpect(jsonPath("$.content[*].id", contains(tutor)))
+                .andExpect(jsonPath("$.content[0].subjectTags", contains("Java", "JavaScript")));
         mvc.perform(get("/api/listings/search").param("tag", "COLLections"))
-                .andExpect(jsonPath("$[*].id", contains(offer)));
+                .andExpect(jsonPath("$.content[*].id", contains(offer)));
         for (String noMatch : new String[] {"jav", "%", "script"}) {
             mvc.perform(get("/api/profiles/search").param("tag", noMatch))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.content", hasSize(0)));
             mvc.perform(get("/api/listings/search").param("tag", noMatch))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.content", hasSize(0)));
         }
     }
 
@@ -195,14 +162,14 @@ class PeerTutoringExchangeApiTests {
     void ownerLookupSeparatesUnknownOwnerFromOwnerWithoutOffers() throws Exception {
         int tutor = createProfile(ASHA);
         mvc.perform(get("/api/listings/by-owner/{id}", tutor)).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$.content", hasSize(0)));
         mvc.perform(get("/api/listings/by-owner/999999")).andExpect(status().isNotFound());
     }
 
     @Test
     void missingRecordsAndOwnersAreNotFound() throws Exception {
         int offer = createOffer(createProfile(ASHA));
-        String unknownOwner = "{\"title\":\"t\",\"description\":\"d\",\"topicTags\":[],\"ownerId\":999999}";
+        String unknownOwner = "{\"title\":\"Title\",\"description\":\"Description\",\"topicTags\":[],\"ownerId\":999999}";
 
         mvc.perform(get("/api/profiles/999999")).andExpect(status().isNotFound());
         send(put("/api/profiles/999999"), BEN).andExpect(status().isNotFound());
@@ -212,54 +179,5 @@ class PeerTutoringExchangeApiTests {
         send(post("/api/listings"), unknownOwner).andExpect(status().isNotFound());
         send(put("/api/listings/{id}", offer), unknownOwner).andExpect(status().isNotFound());
         send(patch("/api/listings/{id}", offer), "{\"ownerId\":999999}").andExpect(status().isNotFound());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "not json",
-            "{\"name\":\"\",\"email\":\"x@example.test\",\"bio\":\"b\",\"subjectTags\":[]}",
-            "{\"name\":\"n\",\"email\":\"not-an-email\",\"bio\":\"b\",\"subjectTags\":[]}",
-            "{\"name\":\"n\",\"email\":\"x@example.test\",\"bio\":\"b\"}",
-            "{\"name\":\"n\",\"email\":\"x@example.test\",\"bio\":\"b\",\"subjectTags\":[\" \"]}",
-            "{\"name\":\"n\",\"email\":\"x@example.test\",\"bio\":\"b\",\"subjectTags\":[null]}"})
-    void invalidProfilesAreRejected(String body) throws Exception {
-        send(post("/api/profiles"), body).andExpect(status().isBadRequest());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"title\":\"t\",\"description\":\"d\",\"topicTags\":[]}",
-            "{\"title\":\"t\",\"description\":\"d\",\"topicTags\":[],\"ownerId\":\"abc\"}",
-            "{\"title\":\"t\",\"description\":\"d\",\"topicTags\":[],\"ownerId\":1.5}",
-            "{\"title\":\"t\",\"description\":\" \",\"topicTags\":[],\"ownerId\":1}"})
-    void invalidOffersAreRejected(String body) throws Exception {
-        send(post("/api/listings"), body).andExpect(status().isBadRequest());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"/api/profiles/abc", "/api/listings/abc", "/api/listings/by-owner/abc",
-            "/api/profiles/search", "/api/listings/search", "/api/profiles/search?tag=", "/api/listings/search?tag="})
-    void invalidUrlsAreRejected(String url) throws Exception {
-        mvc.perform(get(url)).andExpect(status().isBadRequest());
-    }
-
-    private int createProfile(String body) throws Exception {
-        return idOf(send(post("/api/profiles"), body).andExpect(status().isCreated()));
-    }
-
-    private int createOffer(int ownerId) throws Exception {
-        return idOf(send(post("/api/listings"), """
-                {"title":"Java collections practice","description":"Beginner exercises on lists and maps",
-                 "topicTags":["collections"],"ownerId":%d}""".formatted(ownerId)).andExpect(status().isCreated()));
-    }
-
-    private ResultActions send(MockHttpServletRequestBuilder request, String body) throws Exception {
-        return mvc.perform(request.contentType(MediaType.APPLICATION_JSON).content(body));
-    }
-
-    private static int idOf(ResultActions result) throws Exception {
-        return JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id");
     }
 }

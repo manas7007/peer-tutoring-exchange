@@ -36,7 +36,8 @@ class PersistenceAcrossRestartTests {
 
         try (ConfigurableApplicationContext secondRun = start()) {
             assertThat(secondRun.getBean(TutorProfileService.class).findById(tutor.id())).isEqualTo(tutor);
-            assertThat(secondRun.getBean(TutoringOfferService.class).findByOwnerId(tutor.id())).containsExactly(offer);
+            assertThat(secondRun.getBean(TutoringOfferService.class).findByOwnerId(tutor.id(), 0, 10).content())
+                    .containsExactly(offer);
         }
     }
 

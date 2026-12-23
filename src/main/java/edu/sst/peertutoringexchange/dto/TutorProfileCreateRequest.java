@@ -7,8 +7,15 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record TutorProfileCreateRequest(
-        @NotBlank @Size(max = 100) String name,
-        @NotBlank @Email @Size(max = 255) String email,
-        @NotBlank @Size(max = 1000) String bio,
-        @NotNull List<@NotBlank @Size(max = 50) String> subjectTags) {
+        @NotBlank @Size(min = 2, max = 100) String name,
+        @NotBlank @Email @Size(max = 254) String email,
+        @NotBlank @Size(min = 5, max = 1000) String bio,
+        @NotNull @Size(max = 10) List<@NotBlank @Size(max = 40) String> subjectTags) {
+
+    public TutorProfileCreateRequest {
+        name = Normalizer.text(name);
+        email = Normalizer.email(email);
+        bio = Normalizer.text(bio);
+        subjectTags = Normalizer.tags(subjectTags);
+    }
 }

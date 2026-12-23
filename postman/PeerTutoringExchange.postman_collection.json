@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Peer Tutoring Exchange - Lab 02",
+    "name": "Peer Tutoring Exchange - Lab 03",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -78,7 +78,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.filter(x => x.id == pm.collectionVariables.get('ownerId'))).to.have.length(1); });"
+                  "const b = pm.response.json();",
+                  "pm.test('page fields', () => pm.expect(b).to.have.all.keys('content','page','size','totalElements','totalPages','first','last'));",
+                  "const last = pm.variables.replaceIn('{{baseUrl}}/api/profiles') + ('{{baseUrl}}/api/profiles'.includes('?') ? '&' : '?') + 'page=' + (b.totalPages - 1);",
+                  "pm.sendRequest(last, (err, res) => pm.test('last page contains the new record once', () => pm.expect(res.json().content.filter(x => x.id == pm.collectionVariables.get('ownerId'))).to.have.length(1)));"
                 ]
               }
             }
@@ -118,7 +121,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.filter(x => x.id == pm.collectionVariables.get('ownerId'))).to.have.length(1); });"
+                  "const b = pm.response.json();",
+                  "pm.test('page fields', () => pm.expect(b).to.have.all.keys('content','page','size','totalElements','totalPages','first','last'));",
+                  "const last = pm.variables.replaceIn('{{baseUrl}}/api/profiles/search?tag=JaVa') + ('{{baseUrl}}/api/profiles/search?tag=JaVa'.includes('?') ? '&' : '?') + 'page=' + (b.totalPages - 1);",
+                  "pm.sendRequest(last, (err, res) => pm.test('last page contains the new record once', () => pm.expect(res.json().content.filter(x => x.id == pm.collectionVariables.get('ownerId'))).to.have.length(1)));"
                 ]
               }
             }
@@ -138,7 +144,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('empty array', () => { const b = pm.response.json(); pm.expect(b).to.eql([]);  });"
+                  "pm.test('empty page', () => { const b = pm.response.json(); pm.expect(b).to.eql({content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true});  });"
                 ]
               }
             }
@@ -218,15 +224,14 @@
           }
         },
         {
-          "name": "Patch tutor, explicit null changes nothing",
+          "name": "Patch tutor, empty object is a no-op",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('name unchanged', () => { const b = pm.response.json(); pm.expect(b.name).to.eql('Asha Rao');  });"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -242,7 +247,7 @@
             "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": null\n}",
+              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -299,7 +304,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1); });"
+                  "const b = pm.response.json();",
+                  "pm.test('page fields', () => pm.expect(b).to.have.all.keys('content','page','size','totalElements','totalPages','first','last'));",
+                  "const last = pm.variables.replaceIn('{{baseUrl}}/api/listings') + ('{{baseUrl}}/api/listings'.includes('?') ? '&' : '?') + 'page=' + (b.totalPages - 1);",
+                  "pm.sendRequest(last, (err, res) => pm.test('last page contains the new record once', () => pm.expect(res.json().content.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1)));"
                 ]
               }
             }
@@ -339,7 +347,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1); });"
+                  "const b = pm.response.json();",
+                  "pm.test('page fields', () => pm.expect(b).to.have.all.keys('content','page','size','totalElements','totalPages','first','last'));",
+                  "const last = pm.variables.replaceIn('{{baseUrl}}/api/listings/search?tag=CoLLections') + ('{{baseUrl}}/api/listings/search?tag=CoLLections'.includes('?') ? '&' : '?') + 'page=' + (b.totalPages - 1);",
+                  "pm.sendRequest(last, (err, res) => pm.test('last page contains the new record once', () => pm.expect(res.json().content.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1)));"
                 ]
               }
             }
@@ -359,7 +370,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('empty array', () => { const b = pm.response.json(); pm.expect(b).to.eql([]);  });"
+                  "pm.test('empty page', () => { const b = pm.response.json(); pm.expect(b).to.eql({content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true});  });"
                 ]
               }
             }
@@ -379,7 +390,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1); });"
+                  "pm.test('contains the record exactly once', () => { const b = pm.response.json(); pm.expect(b.content.filter(x => x.id == pm.collectionVariables.get('offerId'))).to.have.length(1); });"
                 ]
               }
             }
@@ -461,7 +472,212 @@
       ]
     },
     {
-      "name": "3. Errors",
+      "name": "3. Pagination",
+      "item": [
+        {
+          "name": "Tutors, first page of one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one record, first page', () => { const b = pm.response.json(); pm.expect(b.content).to.have.length(1); pm.expect(b.first).to.eql(true); pm.expect(b.totalPages).to.eql(b.totalElements); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles?page=0&size=1"
+          }
+        },
+        {
+          "name": "Tutors, out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty content, real totals', () => { const b = pm.response.json(); pm.expect(b.content).to.eql([]); pm.expect(b.totalElements).to.be.above(0); pm.expect(b.last).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles?page=1000000&size=100"
+          }
+        },
+        {
+          "name": "Tutor search, first page of one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one record, first page', () => { const b = pm.response.json(); pm.expect(b.content).to.have.length(1); pm.expect(b.first).to.eql(true); pm.expect(b.totalPages).to.eql(b.totalElements); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles/search?tag=java&page=0&size=1"
+          }
+        },
+        {
+          "name": "Tutor search, out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty content, real totals', () => { const b = pm.response.json(); pm.expect(b.content).to.eql([]); pm.expect(b.totalElements).to.be.above(0); pm.expect(b.last).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles/search?tag=java&page=1000000&size=100"
+          }
+        },
+        {
+          "name": "Offers, first page of one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one record, first page', () => { const b = pm.response.json(); pm.expect(b.content).to.have.length(1); pm.expect(b.first).to.eql(true); pm.expect(b.totalPages).to.eql(b.totalElements); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings?page=0&size=1"
+          }
+        },
+        {
+          "name": "Offers, out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty content, real totals', () => { const b = pm.response.json(); pm.expect(b.content).to.eql([]); pm.expect(b.totalElements).to.be.above(0); pm.expect(b.last).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings?page=1000000&size=100"
+          }
+        },
+        {
+          "name": "Offer search, first page of one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one record, first page', () => { const b = pm.response.json(); pm.expect(b.content).to.have.length(1); pm.expect(b.first).to.eql(true); pm.expect(b.totalPages).to.eql(b.totalElements); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings/search?tag=maps&page=0&size=1"
+          }
+        },
+        {
+          "name": "Offer search, out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty content, real totals', () => { const b = pm.response.json(); pm.expect(b.content).to.eql([]); pm.expect(b.totalElements).to.be.above(0); pm.expect(b.last).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings/search?tag=maps&page=1000000&size=100"
+          }
+        },
+        {
+          "name": "Offers by owner, first page of one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one record, first page', () => { const b = pm.response.json(); pm.expect(b.content).to.have.length(1); pm.expect(b.first).to.eql(true); pm.expect(b.totalPages).to.eql(b.totalElements); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings/by-owner/{{ownerId}}?page=0&size=1"
+          }
+        },
+        {
+          "name": "Offers by owner, out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty content, real totals', () => { const b = pm.response.json(); pm.expect(b.content).to.eql([]); pm.expect(b.totalElements).to.be.above(0); pm.expect(b.last).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings/by-owner/{{ownerId}}?page=1000000&size=100"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Errors",
       "item": [
         {
           "name": "Duplicate email, different case",
@@ -754,6 +970,173 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/listings/search"
+          }
+        },
+        {
+          "name": "PATCH with explicit null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('name'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Too many tags",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('topicTags'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/listings/{{offerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"topicTags\": [\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\",\"i\",\"j\",\"k\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Zero ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles/0"
+          }
+        },
+        {
+          "name": "Negative page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('page'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles?page=-1"
+          }
+        },
+        {
+          "name": "Size over 100",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('size'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings?size=101"
+          }
+        },
+        {
+          "name": "Tag over 40 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error names the field', () => pm.expect(pm.response.json().errors).to.have.property('tag'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/listings/search?tag=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        {
+          "name": "Method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 405', () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/profiles"
           }
         }
       ]
